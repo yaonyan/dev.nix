@@ -98,8 +98,6 @@
   # miniserve .config/miniserve/hostdir --port 7891 &
   # '';
 
-  # Runs the 'poweron' command in bash when the login shell is initialized.
-  environment.loginShellInit = ''
-    /bin/bash -lc "source ~/.bashrc && poweron"
-  '';
+  # No loginShellInit: poweron is run manually (tt-switch / w2 / miniserve).
+  # fixup proxy runs as LaunchAgent com.beet.grok-fixup-proxy.
 }

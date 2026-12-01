@@ -176,10 +176,8 @@ rec {
     # cd = "z";
     # cat = "bat";
     git = "${pkgs.git}/bin/git";
-    # fixup 代理（15722，修 finish_reason:""）由 LaunchAgent 常驻
-    # （~/Library/LaunchAgents/com.beet.grok-fixup-proxy.plist），开机自启、崩溃自动拉起；
-    # poweron 只负责 tt-switch 与 miniserve
-    poweron = "tt-switch start && w2 start && miniserve ~/.config/miniserve/hostdir --port 7899";
+    # 幂等：已在跑的组件直接跳过；miniserve 用 nohup 后台化，不占前台
+    poweron = "tt-switch start && w2 start && (pgrep -f 'miniserve.*hostdir' >/dev/null || nohup miniserve ~/.config/miniserve/hostdir --port 7899 >/tmp/miniserve.log 2>&1 & disown) && echo poweron: ok";
   };
 
   home.sessionPath = [
