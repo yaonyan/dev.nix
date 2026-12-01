@@ -9,7 +9,8 @@
   users.users = {
     beet = {
       home = "/Users/beet";
-      shell = pkgs.fish;
+      # Default to bash: agents / scripts are POSIX-first; fish stays available
+      shell = pkgs.bash;
     };
   };
 
@@ -60,7 +61,7 @@
       ];
     };
     # We need to manually `chsh` to the nix-version shell
-    activationScripts.postActivation.text = ''sudo chsh -s ${pkgs.fish}/bin/fish beet'';
+    activationScripts.postActivation.text = ''sudo chsh -s ${pkgs.bash}/bin/bash beet'';
   };
 
   # homebrew = {
@@ -97,10 +98,8 @@
   # miniserve .config/miniserve/hostdir --port 7891 &
   # '';
 
-  # Runs the 'poweron' command in the fish shell when the login shell is initialized.
-  # This is likely used to perform some initialization or startup tasks when the
-  # system is booted up or the user logs in.
+  # Runs the 'poweron' command in bash when the login shell is initialized.
   environment.loginShellInit = ''
-    fish -c "source ~/.config/fish/config.fish && poweron"
+    /bin/bash -lc "source ~/.bashrc && poweron"
   '';
 }

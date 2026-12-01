@@ -38,6 +38,7 @@ rec {
     };
     fzf = {
       enableFishIntegration = true;
+      enableBashIntegration = true;
     };
     zoxide = { };
     go = {
@@ -47,8 +48,9 @@ rec {
     };
     fish = {
       interactiveShellInit = ''
-        set fish_greeting  
+        set fish_greeting
         eval "$(/opt/homebrew/bin/brew shellenv)"
+        fish_add_path --prepend $VOLTA_HOME/bin
       '';
 
 
@@ -93,6 +95,35 @@ rec {
     };
     starship = {
       enableFishIntegration = true;
+      enableBashIntegration = true;
+    };
+    bash = {
+      enable = true;
+      shellAliases = {
+        # keep fish available for interactive use
+        fish = "${pkgs.fish}/bin/fish";
+      };
+      initExtra = ''
+        # migrated from fish functions
+        os-rebuild() {
+          ${pkgs.lib.optionalString pkgs.stdenv.isDarwin "sudo "}
+          ${user.rebuildSysName}-rebuild switch --flake ${user.flakeRepo}#${user.rebuildDeviceName}
+        }
+        os-update() {
+          cd ${user.flakeRepo} && nix flake update && os-rebuild
+        }
+        os-cleanup() {
+          sudo rm -f /nix/var/nix/gcroots/auto/* &&
+            sudo nix-collect-garbage -d &&
+            os-rebuild
+        }
+        set-pac-proxy() {
+          networksetup -setautoproxyurl "Wi-Fi" "http://127.0.0.1:7899/proxy.pac.js"
+        }
+        clear-pac-proxy() {
+          networksetup -setautoproxystate "Wi-Fi" off
+        }
+      '';
     };
   };
 
