@@ -106,8 +106,7 @@ rec {
       initExtra = ''
         # migrated from fish functions
         os-rebuild() {
-          ${pkgs.lib.optionalString pkgs.stdenv.isDarwin "sudo "}
-          ${user.rebuildSysName}-rebuild switch --flake ${user.flakeRepo}#${user.rebuildDeviceName}
+          ${pkgs.lib.optionalString pkgs.stdenv.isDarwin "sudo "}${user.rebuildSysName}-rebuild switch --flake ${user.flakeRepo}#${user.rebuildDeviceName}
         }
         os-update() {
           cd ${user.flakeRepo} && nix flake update && os-rebuild
@@ -177,7 +176,10 @@ rec {
     # cd = "z";
     # cat = "bat";
     git = "${pkgs.git}/bin/git";
-    poweron = "w2 start && miniserve ~/.config/miniserve/hostdir --port 7899";
+    # fixup 代理（15722，修 finish_reason:""）由 LaunchAgent 常驻
+    # （~/Library/LaunchAgents/com.beet.grok-fixup-proxy.plist），开机自启、崩溃自动拉起；
+    # poweron 只负责 tt-switch 与 miniserve
+    poweron = "tt-switch start && w2 start && miniserve ~/.config/miniserve/hostdir --port 7899";
   };
 
   home.sessionPath = [
